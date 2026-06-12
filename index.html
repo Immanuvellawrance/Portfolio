@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IMMANUVEL_L :: QA ENGINEER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Bebas+Neue&family=Oxanium:wght@300;400;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:       #090c0f;
+    --bg2:      #0d1117;
+    --bg3:      #111820;
+    --surface:  #141b24;
+    --border:   #1e2d3d;
+    --green:    #00ff88;
+    --green2:   #00c966;
+    --cyan:     #00d4ff;
+    --cyan2:    #0099cc;
+    --amber:    #ffb700;
+    --amber2:   #cc8800;
+    --red:      #ff3860;
+    --muted:    #4a6070;
+    --text:     #c8d6e5;
+    --text2:    #8fa3b3;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-ui: 'Oxanium', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── BIOS SCREEN ── */
+  #bios {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 32px 40px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: #c8c8c8;
+    overflow: hidden;
+  }
+
+  .bios-line { opacity: 0; white-space: pre; }
+  .bios-bar-wrap {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+  }
+  .bios-bar-label { color: var(--cyan); font-size: 12px; min-width: 160px; }
+  .bios-bar-track {
+    height: 10px;
+    width: 260px;
+    border: 1px solid var(--border);
+    background: #0a0a0a;
+    position: relative;
+    overflow: hidden;
+  }
+  .bios-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green2), var(--green));
+    transition: width 0.05s linear;
+  }
+  .bios-bar-pct { color: var(--green); min-width: 36px; font-size: 12px; }
+
+  /* ── SCANLINE overlay ── */
+  body::before {
+    content: '';
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 8000;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.07) 2px,
+      rgba(0,0,0,0.07) 4px
+    );
+  }
+
+  /* ── NAVBAR ── */
+  #navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: 48px;
+    background: rgba(9,12,15,0.92);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--green);
+    letter-spacing: 2px;
+    margin-right: 20px;
+  }
+  .nav-tabs {
+    display: flex;
+    align-items: stretch;
+    height: 48px;
+  }
+  .nav-tab {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    color: var(--text2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-decoration: none;
+    border-right: 1px solid var(--border);
+    transition: color 0.15s, background 0.15s;
+    cursor: pointer;
+  }
+  .nav-tab:first-child { border-left: 1px solid var(--border); }
+  .nav-tab:hover, .nav-tab.active { color: var(--cyan); background: rgba(0,212,255,0.06); }
+  .nav-tab .tab-num { color: var(--muted); font-size: 10px; margin-right: 6px; }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .nav-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .nav-status .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  #live-clock {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--amber);
+    letter-spacing: 1px;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ── MAIN CONTENT ── */
+  main { padding-top: 48px; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .hero-glow {
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,255,136,0.07) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 900px;
+    width: 100%;
+    padding: 0 40px;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--green);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-eyebrow::before {
+    content: '▶';
+    font-size: 9px;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .hero-name {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 9vw, 110px);
+    line-height: 0.9;
+    letter-spacing: 6px;
+    color: var(--text);
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .hero-name span.g1 { color: var(--green); }
+  .hero-name span.g2 { color: var(--cyan); }
+
+  /* glitch */
+  .glitch {
+    position: relative;
+    display: inline-block;
+  }
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+  }
+  .glitch::before {
+    color: var(--cyan);
+    clip-path: polygon(0 30%, 100% 30%, 100% 55%, 0 55%);
+    animation: glitch-top 4s infinite linear alternate-reverse;
+  }
+  .glitch::after {
+    color: var(--red);
+    clip-path: polygon(0 65%, 100% 65%, 100% 80%, 0 80%);
+    animation: glitch-bot 3.5s infinite linear alternate;
+  }
+  @keyframes glitch-top {
+    0%   { transform: translate(0); opacity: 0; }
+    92%  { transform: translate(0); opacity: 0; }
+    93%  { transform: translate(-3px, 1px); opacity: 0.8; }
+    96%  { transform: translate(3px, -1px); opacity: 0.8; }
+    100% { transform: translate(0); opacity: 0; }
+  }
+  @keyframes glitch-bot {
+    0%   { transform: translate(0); opacity: 0; }
+    88%  { transform: translate(0); opacity: 0; }
+    89%  { transform: translate(3px, -1px); opacity: 0.7; }
+    93%  { transform: translate(-3px, 1px); opacity: 0.7; }
+    100% { transform: translate(0); opacity: 0; }
+  }
+
+  .hero-role {
+    font-family: var(--font-ui);
+    font-size: clamp(14px, 2vw, 22px);
+    font-weight: 300;
+    letter-spacing: 4px;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+
+  /* terminal box */
+  .hero-terminal {
+    width: 100%;
+    max-width: 680px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg2);
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,255,136,0.06), 0 0 0 1px rgba(0,255,136,0.04);
+  }
+  .term-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .term-btn {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .term-btn.r { background: #ff5f57; }
+  .term-btn.y { background: #febc2e; }
+  .term-btn.g { background: #28c840; }
+  .term-title {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .term-body {
+    padding: 20px 20px 24px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.9;
+    min-height: 180px;
+  }
+  .term-prompt { color: var(--green); }
+  .term-cmd    { color: var(--cyan); }
+  .term-out    { color: var(--text2); }
+  .term-key    { color: var(--amber); }
+  .term-val    { color: var(--text); }
+  .cursor {
+    display: inline-block;
+    width: 8px; height: 15px;
+    background: var(--green);
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* ── SECTION COMMON ── */
+  section {
+    padding: 90px 0;
+    max-width: 1060px;
+    margin: 0 auto;
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 56px;
+  }
+  .sec-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 2px;
+    opacity: 0.7;
+  }
+  .sec-title {
+    font-family: var(--font-display);
+    font-size: 42px;
+    letter-spacing: 4px;
+    color: var(--text);
+  }
+  .sec-title span { color: var(--cyan); }
+  .sec-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ── SKILLS ── */
+  #skills { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); max-width: 100%; }
+  #skills > section { max-width: 1060px; margin: 0 auto; }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .skill-card.gc::before { background: linear-gradient(90deg, var(--green), var(--cyan)); }
+  .skill-card.ac::before { background: linear-gradient(90deg, var(--amber), var(--cyan)); }
+  .skill-card.ga::before { background: linear-gradient(90deg, var(--green), var(--amber)); }
+  .skill-card.cc::before { background: linear-gradient(90deg, var(--cyan), var(--cyan2)); }
+  .skill-card:hover { border-color: rgba(0,212,255,0.3); box-shadow: 0 0 20px rgba(0,212,255,0.07); }
+  .skill-card:hover::before { opacity: 1; }
+
+  .skill-cat {
+    font-family: var(--font-ui);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .skill-cat::before { content: '//'; color: var(--green); opacity: 0.6; }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .skill-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .skill-tag.g { border-color: rgba(0,255,136,0.25); color: var(--green); }
+  .skill-tag.c { border-color: rgba(0,212,255,0.25); color: var(--cyan); }
+  .skill-tag.a { border-color: rgba(255,183,0,0.25); color: var(--amber); }
+
+  /* ── EXPERIENCE ── */
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: linear-gradient(180deg, var(--green), var(--cyan), transparent);
+  }
+
+  .tl-item {
+    position: relative;
+    margin-bottom: 48px;
+    padding: 28px 28px 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    transition: border-color 0.2s;
+  }
+  .tl-item:hover { border-color: rgba(0,255,136,0.25); }
+  .tl-dot {
+    position: absolute;
+    left: -39px;
+    top: 32px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--green);
+    background: var(--bg);
+    box-shadow: 0 0 10px rgba(0,255,136,0.4);
+  }
+
+  .tl-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .tl-company {
+    font-family: var(--font-ui);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 1px;
+  }
+  .tl-period {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--amber);
+    background: rgba(255,183,0,0.08);
+    border: 1px solid rgba(255,183,0,0.2);
+    padding: 3px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .tl-role {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--cyan);
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+  }
+  .tl-domain {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .tl-domain span {
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.15);
+    color: var(--cyan2);
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 10px;
+  }
+  .tl-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tl-bullets li {
+    font-size: 13px;
+    color: var(--text2);
+    padding-left: 18px;
+    position: relative;
+    line-height: 1.6;
+  }
+  .tl-bullets li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--green);
+    font-size: 10px;
+    top: 3px;
+  }
+  .tl-bullets li em {
+    font-style: normal;
+    color: var(--amber);
+    font-weight: 500;
+  }
+
+  /* ── PROJECTS ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .proj-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .proj-card:hover {
+    border-color: rgba(0,255,136,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+  .proj-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .proj-icon {
+    font-size: 24px;
+    width: 44px; height: 44px;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .proj-period {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .proj-name {
+    font-family: var(--font-ui);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+  .proj-domain {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--amber);
+    opacity: 0.8;
+  }
+  .proj-desc {
+    font-size: 12.5px;
+    color: var(--text2);
+    line-height: 1.7;
+    flex: 1;
+  }
+  .proj-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .proj-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    background: rgba(0,212,255,0.07);
+    border: 1px solid rgba(0,212,255,0.15);
+    color: var(--cyan2);
+  }
+
+  .stat-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .stat-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--green);
+    background: rgba(0,255,136,0.07);
+    border: 1px solid rgba(0,255,136,0.18);
+    padding: 3px 10px;
+    border-radius: 2px;
+  }
+  .stat-chip span { color: var(--text); }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--bg2); border-top: 1px solid var(--border); max-width: 100%; }
+  #contact > section { max-width: 1060px; margin: 0 auto; }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 20px; }
+  .contact-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+    transition: border-color 0.2s;
+  }
+  .contact-line:hover { border-color: rgba(0,212,255,0.3); }
+  .contact-icon { font-size: 18px; min-width: 24px; text-align: center; }
+  .contact-label { font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+  .contact-val { color: var(--cyan); font-family: var(--font-mono); font-size: 13px; }
+
+  /* interactive terminal */
+  .contact-terminal {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0,255,136,0.05);
+  }
+  .ct-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .ct-title { flex: 1; text-align: center; font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  .ct-output {
+    padding: 20px;
+    min-height: 200px;
+    max-height: 240px;
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.9;
+  }
+  .ct-output::-webkit-scrollbar { width: 4px; }
+  .ct-output::-webkit-scrollbar-track { background: transparent; }
+  .ct-output::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .ct-msg { color: var(--text2); }
+  .ct-msg.sys { color: var(--green); }
+  .ct-msg.err { color: var(--red); }
+  .ct-msg.ok  { color: var(--amber); }
+  .ct-msg.res { color: var(--cyan); }
+
+  .ct-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+  }
+  .ct-prompt-label { color: var(--green); font-size: 12px; font-family: var(--font-mono); white-space: nowrap; }
+  .ct-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    caret-color: var(--green);
+  }
+  .ct-input::placeholder { color: var(--muted); opacity: 0.5; }
+  .ct-send {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 5px 14px;
+    border: 1px solid var(--green);
+    border-radius: 2px;
+    background: rgba(0,255,136,0.08);
+    color: var(--green);
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 1px;
+  }
+  .ct-send:hover { background: rgba(0,255,136,0.2); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  footer span { color: var(--green); }
+
+  /* ── FADE-IN ── */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    section { padding-left: 20px; padding-right: 20px; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .nav-tabs { display: none; }
+    .hero-inner { padding: 0 20px; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glitch::before, .glitch::after { animation: none; }
+    .cursor { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ BIOS ══════════ -->
+<div id="bios">
+  <div class="bios-line" id="b0" style="color:#00ff88;font-size:11px;">IMMANUVEL BIOS v2.6.0 — Copyright (C) 2024. All Rights Reserved.</div>
+  <div class="bios-line" id="b1" style="margin-top:12px;color:#8fa3b3;">CPU: Automation Engineer @ Mphasis Limited</div>
+  <div class="bios-line" id="b2" style="color:#8fa3b3;">MEM: 6.6 Years Experience — 500+ Test Cases Automated</div>
+  <div class="bios-line" id="b3" style="color:#8fa3b3;">DISK0: Selenium WebDriver + Java + TestNG + Cucumber BDD</div>
+  <div class="bios-line" id="b4" style="color:#8fa3b3;">DISK1: Rest Assured + Appium + Playwright + TypeScript</div>
+  <div class="bios-line" id="b5" style="color:#8fa3b3;">NET: Chennai, Tamil Nadu, India</div>
+  <div class="bios-line" id="b6" style="margin-top:12px;color:#ffb700;">Checking system integrity .......... OK</div>
+  <div class="bios-line" id="b7" style="color:#ffb700;">Loading modules ................... OK</div>
+  <div class="bios-line" id="b8" style="color:#ffb700;">Initialising CI/CD pipelines ....... OK</div>
+  <div class="bios-bar-wrap" id="bios-bar">
+    <span class="bios-bar-label">LOADING PORTFOLIO</span>
+    <div class="bios-bar-track"><div class="bios-bar-fill" id="bios-fill"></div></div>
+    <span class="bios-bar-pct" id="bios-pct">0%</span>
+  </div>
+</div>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav id="navbar">
+  <div class="nav-left">
+    <div class="nav-logo">IL_OS</div>
+    <div class="nav-tabs">
+      <a class="nav-tab active" href="#hero"><span class="tab-num">01</span>HOME</a>
+      <a class="nav-tab" href="#skills"><span class="tab-num">02</span>SKILLS</a>
+      <a class="nav-tab" href="#experience"><span class="tab-num">03</span>EXPERIENCE</a>
+      <a class="nav-tab" href="#projects"><span class="tab-num">04</span>PROJECTS</a>
+      <a class="nav-tab" href="#contact"><span class="tab-num">05</span>CONTACT</a>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-status"><div class="dot"></div>AVAILABLE</div>
+    <div id="live-clock">--:--:--</div>
+  </div>
+</nav>
+
+<!-- ══════════ MAIN ══════════ -->
+<main>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div class="hero-eyebrow">PORTFOLIO v1.0 — TEST AUTOMATION ENGINEER</div>
+      <h1 class="hero-name">
+        <span class="g1">IMMAN</span><br/>
+        <span class="glitch" data-text="UVEL L">UVEL L</span>
+      </h1>
+      <div class="hero-role">QA · Automation · CI/CD · AI-Assisted Testing</div>
+
+      <div class="hero-terminal">
+        <div class="term-titlebar">
+          <div class="term-btn r"></div>
+          <div class="term-btn y"></div>
+          <div class="term-btn g"></div>
+          <div class="term-title">bash — immanuvel@mphasis ~ 80×24</div>
+        </div>
+        <div class="term-body" id="term-output"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <div id="skills" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <section style="max-width:1060px;margin:0 auto;padding:90px 40px;">
+      <div class="sec-header fade-in">
+        <span class="sec-num">// 02</span>
+        <h2 class="sec-title">TECH <span>STACK</span></h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card gc fade-in">
+          <div class="skill-cat">Languages</div>
+          <div class="skill-tags">
+            <span class="skill-tag g">Java</span>
+            <span class="skill-tag g">TypeScript</span>
+            <span class="skill-tag">SQL</span>
+            <span class="skill-tag">Oracle</span>
+          </div>
+        </div>
+        <div class="skill-card gc fade-in">
+          <div class="skill-cat">Automation Frameworks</div>
+          <div class="skill-tags">
+            <span class="skill-tag g">Selenium WebDriver</span>
+            <span class="skill-tag g">Playwright</span>
+            <span class="skill-tag c">TestNG</span>
+            <span class="skill-tag c">Cucumber BDD</span>
+          </div>
+        </div>
+        <div class="skill-card ac fade-in">
+          <div class="skill-cat">Framework Design</div>
+          <div class="skill-tags">
+            <span class="skill-tag a">Hybrid Framework</span>
+            <span class="skill-tag a">Data-Driven</span>
+            <span class="skill-tag a">Page Object Model</span>
+          </div>
+        </div>
+        <div class="skill-card cc fade-in">
+          <div class="skill-cat">API & Mobile Testing</div>
+          <div class="skill-tags">
+            <span class="skill-tag c">Rest Assured</span>
+            <span class="skill-tag c">Postman</span>
+            <span class="skill-tag g">Appium</span>
+          </div>
+        </div>
+        <div class="skill-card ga fade-in">
+          <div class="skill-cat">AI-Assisted Testing</div>
+          <div class="skill-tags">
+            <span class="skill-tag a">MCP Protocol</span>
+            <span class="skill-tag a">GitHub Copilot</span>
+            <span class="skill-tag">AI Test Gen</span>
+            <span class="skill-tag">Prompt Engineering</span>
+          </div>
+        </div>
+        <div class="skill-card gc fade-in">
+          <div class="skill-cat">CI/CD & DevOps</div>
+          <div class="skill-tags">
+            <span class="skill-tag g">Jenkins</span>
+            <span class="skill-tag c">Maven</span>
+            <span class="skill-tag c">Git</span>
+            <span class="skill-tag c">GitHub</span>
+          </div>
+        </div>
+        <div class="skill-card ac fade-in">
+          <div class="skill-cat">Testing Types</div>
+          <div class="skill-tags">
+            <span class="skill-tag a">Regression</span>
+            <span class="skill-tag a">Smoke</span>
+            <span class="skill-tag">Integration</span>
+            <span class="skill-tag">UAT</span>
+            <span class="skill-tag">System</span>
+          </div>
+        </div>
+        <div class="skill-card cc fade-in">
+          <div class="skill-cat">Tools & Reporting</div>
+          <div class="skill-tags">
+            <span class="skill-tag c">JIRA</span>
+            <span class="skill-tag c">Extent Reports</span>
+            <span class="skill-tag">JMeter</span>
+            <span class="skill-tag">Agile Scrum</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="sec-header fade-in">
+      <span class="sec-num">// 03</span>
+      <h2 class="sec-title">WORK <span>LOG</span></h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="timeline">
+      <!-- Mphasis -->
+      <div class="tl-item fade-in">
+        <div class="tl-dot"></div>
+        <div class="tl-header">
+          <div class="tl-company">MPHASIS LIMITED</div>
+          <div class="tl-period">JAN 2020 → PRESENT</div>
+        </div>
+        <div class="tl-role">Test Automation Engineer</div>
+        <div class="tl-domain"><span>Banking · E-Commerce · Healthcare</span></div>
+        <ul class="tl-bullets">
+          <li>Designed and maintained <em>Hybrid Automation Frameworks</em> using Selenium WebDriver, Java, TestNG, and Cucumber BDD.</li>
+          <li>Developed and automated <em>500+ regression test cases</em> for web applications.</li>
+          <li>Reduced manual regression effort by <em>more than 70%</em> through automation implementation.</li>
+          <li>Integrated automation suites with <em>Jenkins CI/CD pipelines</em> for scheduled and trigger-based executions.</li>
+          <li>Performed <em>API Automation Testing</em> using Rest Assured and Postman; <em>Mobile Automation</em> via Appium for Android.</li>
+          <li>Hands-on experience with <em>Playwright + TypeScript</em> for UI automation and cross-browser testing.</li>
+          <li>Leveraged <em>GitHub Copilot &amp; MCP-based workflows</em> to accelerate test script creation and maintenance.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="sec-header fade-in">
+      <span class="sec-num">// 04</span>
+      <h2 class="sec-title">PROJECT <span>ARCHIVE</span></h2>
+      <div class="sec-line"></div>
+    </div>
+    <div class="projects-grid">
+
+      <div class="proj-card fade-in">
+        <div class="proj-top">
+          <div class="proj-icon">🏦</div>
+          <div class="proj-period">Jan 2024 – Present</div>
+        </div>
+        <div class="proj-name">Webster Bank</div>
+        <div class="proj-domain">Banking & Finance</div>
+        <div class="proj-desc">
+          End-to-end UI &amp; API automation framework for critical banking workflows — Account Management, Payments, Transfers, and Customer Services.
+        </div>
+        <div class="stat-row">
+          <div class="stat-chip">▲ <span>85% coverage</span></div>
+          <div class="stat-chip">⚡ <span>60% faster</span></div>
+        </div>
+        <div class="proj-tags">
+          <span class="proj-tag">Selenium</span>
+          <span class="proj-tag">Java</span>
+          <span class="proj-tag">Cucumber</span>
+          <span class="proj-tag">TestNG</span>
+          <span class="proj-tag">Rest Assured</span>
+          <span class="proj-tag">Jenkins</span>
+          <span class="proj-tag">SQL</span>
+        </div>
+      </div>
+
+      <div class="proj-card fade-in">
+        <div class="proj-top">
+          <div class="proj-icon" style="background:rgba(255,183,0,0.08);border-color:rgba(255,183,0,0.2);">🛍️</div>
+          <div class="proj-period">Dec 2021 – Dec 2023</div>
+        </div>
+        <div class="proj-name">French Connection</div>
+        <div class="proj-domain">E-Commerce</div>
+        <div class="proj-desc">
+          Full automation coverage for product search, cart, checkout, payment, and order management. Identified critical defects during early testing phases, improving release quality.
+        </div>
+        <div class="stat-row">
+          <div class="stat-chip" style="color:var(--amber);background:rgba(255,183,0,0.07);border-color:rgba(255,183,0,0.18);">🔎 <span>Cross-browser</span></div>
+        </div>
+        <div class="proj-tags">
+          <span class="proj-tag">Selenium WebDriver</span>
+          <span class="proj-tag">TestNG</span>
+          <span class="proj-tag">Git</span>
+          <span class="proj-tag">Jenkins</span>
+          <span class="proj-tag">API Validation</span>
+        </div>
+      </div>
+
+      <div class="proj-card fade-in">
+        <div class="proj-top">
+          <div class="proj-icon" style="background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.2);">🏥</div>
+          <div class="proj-period">Jan 2020 – Nov 2021</div>
+        </div>
+        <div class="proj-name">Kinsure</div>
+        <div class="proj-domain">Healthcare</div>
+        <div class="proj-desc">
+          Functional, Regression, Integration, and UAT testing for healthcare application workflows and backend data integrity. Assisted business users during UAT and production deployment.
+        </div>
+        <div class="stat-row">
+          <div class="stat-chip" style="color:var(--cyan);background:rgba(0,212,255,0.07);border-color:rgba(0,212,255,0.18);">✔ <span>UAT Support</span></div>
+        </div>
+        <div class="proj-tags">
+          <span class="proj-tag">Selenium</span>
+          <span class="proj-tag">TestNG</span>
+          <span class="proj-tag">JIRA</span>
+          <span class="proj-tag">Exploratory</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <div id="contact" style="background:var(--bg2);border-top:1px solid var(--border);">
+    <section style="max-width:1060px;margin:0 auto;padding:90px 40px;">
+      <div class="sec-header fade-in">
+        <span class="sec-num">// 05</span>
+        <h2 class="sec-title">GET IN <span>TOUCH</span></h2>
+        <div class="sec-line"></div>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info fade-in">
+          <div class="contact-line">
+            <div class="contact-icon">📍</div>
+            <div>
+              <div class="contact-label">Location</div>
+              <div class="contact-val">Chennai, Tamil Nadu, India</div>
+            </div>
+          </div>
+          <div class="contact-line">
+            <div class="contact-icon">📞</div>
+            <div>
+              <div class="contact-label">Phone</div>
+              <div class="contact-val">+91 8838099706</div>
+            </div>
+          </div>
+          <div class="contact-line">
+            <div class="contact-icon">✉️</div>
+            <div>
+              <div class="contact-label">Email</div>
+              <div class="contact-val">immanuvel1027@gmail.com</div>
+            </div>
+          </div>
+          <div class="contact-line">
+            <div class="contact-icon">🎓</div>
+            <div>
+              <div class="contact-label">Education</div>
+              <div class="contact-val">B.Com · Loyola College · 2012–2015</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-terminal fade-in">
+          <div class="ct-bar">
+            <div class="term-btn r"></div>
+            <div class="term-btn y"></div>
+            <div class="term-btn g"></div>
+            <div class="ct-title">terminal — visitor@portfolio ~ 60×20</div>
+          </div>
+          <div class="ct-output" id="ct-output">
+            <div class="ct-msg sys">$ IMMANUVEL_OS v1.0 — Interactive Terminal</div>
+            <div class="ct-msg sys">$ Type a command and press ENTER or SEND.</div>
+            <div class="ct-msg">$ Available: <span style="color:var(--amber)">help, skills, contact, experience, projects, clear</span></div>
+          </div>
+          <div class="ct-input-row">
+            <span class="ct-prompt-label">visitor@portfolio:~$</span>
+            <input class="ct-input" id="ct-input" type="text" placeholder="type a command..." autocomplete="off" spellcheck="false" />
+            <button class="ct-send" id="ct-send">EXEC</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<footer>
+  <div>// <span>IMMANUVEL L</span> — Test Automation Engineer</div>
+  <div>Built with HTML + CSS + JS — <span>No frameworks harmed</span></div>
+  <div><span id="footer-year"></span> · Chennai, India</div>
+</footer>
+
+<script>
+/* ════════════════════════════════════
+   BIOS BOOT
+════════════════════════════════════ */
+(function() {
+  const lines = ['b0','b1','b2','b3','b4','b5','b6','b7','b8'];
+  let i = 0;
+  function showLine() {
+    if (i < lines.length) {
+      document.getElementById(lines[i]).style.opacity = '1';
+      i++;
+      setTimeout(showLine, i < 6 ? 120 : 200);
+    } else {
+      // show bar
+      const barWrap = document.getElementById('bios-bar');
+      barWrap.style.opacity = '1';
+      startBar();
+    }
+  }
+  function startBar() {
+    const fill = document.getElementById('bios-fill');
+    const pct = document.getElementById('bios-pct');
+    let v = 0;
+    const t = setInterval(() => {
+      v += Math.random() * 4 + 1;
+      if (v >= 100) { v = 100; clearInterval(t); hideBios(); }
+      fill.style.width = v + '%';
+      pct.textContent = Math.floor(v) + '%';
+    }, 40);
+  }
+  function hideBios() {
+    setTimeout(() => {
+      const bios = document.getElementById('bios');
+      bios.style.transition = 'opacity 0.6s ease';
+      bios.style.opacity = '0';
+      setTimeout(() => bios.remove(), 700);
+    }, 400);
+  }
+  setTimeout(showLine, 200);
+})();
+
+/* ════════════════════════════════════
+   LIVE CLOCK
+════════════════════════════════════ */
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('live-clock').textContent = `${h}:${m}:${s}`;
+}
+updateClock();
+setInterval(updateClock, 1000);
+document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+/* ════════════════════════════════════
+   HERO TERMINAL TYPING
+════════════════════════════════════ */
+(function() {
+  const out = document.getElementById('term-output');
+  const lines = [
+    { type: 'prompt', text: 'whoami' },
+    { type: 'out',    text: 'immanuvel_l — Test Automation Engineer @ Mphasis' },
+    { type: 'prompt', text: 'cat profile.json' },
+    { type: 'json',   text: {
+        experience: '6.6 years',
+        domains:    ['Banking', 'E-Commerce', 'Healthcare'],
+        expertise:  ['Selenium', 'Java', 'Playwright', 'Appium', 'CI/CD'],
+        impact:     '>70% regression automation, 85% coverage'
+      }
+    },
+    { type: 'prompt', text: 'echo $STATUS' },
+    { type: 'green',  text: 'AVAILABLE_FOR_OPPORTUNITIES' },
+  ];
+
+  let lineIdx = 0;
+
+  function addLine(html) {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    out.appendChild(div);
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function typeLine(text, color, cb) {
+    const div = document.createElement('div');
+    out.appendChild(div);
+    let i = 0;
+    const interval = setInterval(() => {
+      div.innerHTML = `<span style="color:${color}">${text.slice(0,i+1)}</span>`;
+      i++;
+      if (i >= text.length) { clearInterval(interval); setTimeout(cb, 120); }
+    }, 28);
+  }
+
+  function processNext() {
+    if (lineIdx >= lines.length) {
+      // add blinking cursor on final line
+      const div = document.createElement('div');
+      div.innerHTML = `<span class="term-prompt">root@immanuvel:~$</span> <span class="cursor"></span>`;
+      out.appendChild(div);
+      return;
+    }
+    const line = lines[lineIdx++];
+    if (line.type === 'prompt') {
+      addLine(`<span class="term-prompt">root@immanuvel:~$</span> <span class="term-cmd">${line.text}</span>`);
+      setTimeout(processNext, 200);
+    } else if (line.type === 'out') {
+      typeLine(line.text, 'var(--text2)', processNext);
+    } else if (line.type === 'green') {
+      typeLine(line.text, 'var(--green)', processNext);
+    } else if (line.type === 'json') {
+      const j = line.text;
+      const html = Object.entries(j).map(([k,v]) =>
+        `&nbsp;&nbsp;<span class="term-key">"${k}"</span>: <span class="term-val">${JSON.stringify(v)}</span>`
+      ).join('<br/>');
+      const div = document.createElement('div');
+      div.innerHTML = `<span style="color:var(--muted)">{</span><br/>${html}<br/><span style="color:var(--muted)">}</span>`;
+      out.appendChild(div);
+      out.scrollTop = out.scrollHeight;
+      setTimeout(processNext, 500);
+    }
+  }
+
+  setTimeout(processNext, 2400); // after BIOS approx
+})();
+
+/* ════════════════════════════════════
+   SCROLL FADE-IN
+════════════════════════════════════ */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+/* ════════════════════════════════════
+   ACTIVE NAV
+════════════════════════════════════ */
+const sections = ['hero','skills','experience','projects','contact'];
+const navTabs = document.querySelectorAll('.nav-tab');
+window.addEventListener('scroll', () => {
+  let current = 'hero';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 200) current = id;
+  });
+  navTabs.forEach(t => {
+    t.classList.toggle('active', t.getAttribute('href') === '#' + current);
+  });
+});
+
+/* ════════════════════════════════════
+   INTERACTIVE TERMINAL
+════════════════════════════════════ */
+(function() {
+  const input = document.getElementById('ct-input');
+  const output = document.getElementById('ct-output');
+  const btn = document.getElementById('ct-send');
+
+  const cmds = {
+    help: () => [
+      { cls:'sys', t:'Available commands:' },
+      { cls:'ok',  t:'  skills      → List technical skills' },
+      { cls:'ok',  t:'  contact     → Show contact details' },
+      { cls:'ok',  t:'  experience  → Work history summary' },
+      { cls:'ok',  t:'  projects    → Project list' },
+      { cls:'ok',  t:'  clear       → Clear terminal' },
+    ],
+    skills: () => [
+      { cls:'sys', t:'// SKILL MATRIX' },
+      { cls:'res', t:'Languages   : Java, TypeScript, SQL, Oracle' },
+      { cls:'res', t:'Automation  : Selenium, Playwright, TestNG, Cucumber BDD' },
+      { cls:'res', t:'API/Mobile  : Rest Assured, Postman, Appium' },
+      { cls:'res', t:'AI Tools    : MCP Protocol, GitHub Copilot' },
+      { cls:'res', t:'CI/CD       : Jenkins, Maven, Git' },
+    ],
+    contact: () => [
+      { cls:'sys', t:'// CONTACT DETAILS' },
+      { cls:'res', t:'Email  : immanuvel1027@gmail.com' },
+      { cls:'res', t:'Phone  : +91 8838099706' },
+      { cls:'res', t:'City   : Chennai, Tamil Nadu, India' },
+    ],
+    experience: () => [
+      { cls:'sys', t:'// EXPERIENCE LOG' },
+      { cls:'ok',  t:'[2020→NOW] Mphasis Limited — Test Automation Engineer' },
+      { cls:'res', t:'  Domains: Banking, E-Commerce, Healthcare' },
+      { cls:'res', t:'  Impact : >70% regression reduction, 6.6 years exp' },
+    ],
+    projects: () => [
+      { cls:'sys', t:'// PROJECT ARCHIVE' },
+      { cls:'ok',  t:'[2024→]   Webster Bank  — Banking/Finance automation' },
+      { cls:'ok',  t:'[2021-23] French Connection — E-Commerce testing' },
+      { cls:'ok',  t:'[2020-21] Kinsure — Healthcare QA & UAT' },
+    ],
+    clear: () => '__clear__',
+  };
+
+  function addMsg(cls, text) {
+    const d = document.createElement('div');
+    d.className = 'ct-msg ' + cls;
+    d.textContent = text;
+    output.appendChild(d);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  function exec() {
+    const val = input.value.trim().toLowerCase();
+    if (!val) return;
+    addMsg('', '$ ' + input.value.trim());
+    input.value = '';
+
+    if (!cmds[val]) {
+      addMsg('err', `command not found: ${val}. Type 'help' for options.`);
+      return;
+    }
+    const res = cmds[val]();
+    if (res === '__clear__') {
+      output.innerHTML = '<div class="ct-msg sys">$ Terminal cleared.</div>';
+      return;
+    }
+    res.forEach(r => addMsg(r.cls, r.t));
+  }
+
+  btn.addEventListener('click', exec);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') exec(); });
+})();
+</script>
+</body>
+</html>
